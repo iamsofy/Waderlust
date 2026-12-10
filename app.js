@@ -10,7 +10,7 @@ const methodoverride = require("method-override");
 const ejsMate = require("ejs-mate");
 const ExpressError = require("./utils/expressError.js");
 const session = require("express-session");
-const MongoStoe=require('connect-mongo');
+const MongoStoe = require("connect-mongo");
 const flash = require("connect-flash");
 const passport = require("passport");
 const LocalStrategy = require("passport-local");
@@ -28,7 +28,7 @@ app.engine("ejs", ejsMate);
 app.use(express.static(path.join(__dirname, "public")));
 
 // const mongo_url = "mongodb://127.0.0.1:27017/wanderlust";
-const dbUrl=process.env.ATLASDB_URL;
+const dbUrl = process.env.ATLASDB_URL;
 main()
   .then(() => {
     console.log("connected to db");
@@ -40,17 +40,16 @@ async function main() {
   await mongoose.connect(dbUrl);
 }
 
-
-const store=MongoStoe.MongoStore.create({
-  mongoUrl:dbUrl,
-  crypto:{
-    secret:process.env.SECRET,
+const store = MongoStoe.MongoStore.create({
+  mongoUrl: dbUrl,
+  crypto: {
+    secret: process.env.SECRET,
   },
-  touchAfter:24*3600,
-})
+  touchAfter: 24 * 3600,
+});
 
-store.on("error",()=>{
-  console.log("Error in Mongo Session Store",err);
+store.on("error", () => {
+  console.log("Error in Mongo Session Store", err);
 });
 
 const sessionOption = {
@@ -64,8 +63,6 @@ const sessionOption = {
     httpOnly: true,
   },
 };
-
-
 
 app.use(session(sessionOption));
 app.use(flash());
@@ -86,6 +83,10 @@ app.use((req, res, next) => {
 app.use("/listings", listingsRouter);
 app.use("/listings/:id/reviews", reviewsRouter);
 app.use("/", userRouter);
+
+app.get("/", (req, res) => {
+  res.redirect("/listings");
+});
 
 app.all("/{*splat}", (req, res, next) => {
   next(new ExpressError(404, "page not found"));
